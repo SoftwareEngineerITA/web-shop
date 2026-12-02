@@ -1,0 +1,46 @@
+# Save as: .github/workflows/ci.yml
+name: CI
+
+# WHEN does the pipeline run?
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    # A fresh, clean Ubuntu machine for every run
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Get the code from the repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Install the same Java version we use locally
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven            # reuse downloaded dependencies between runs
+
+      # 3. Same command as on your laptop: compile, run all tests, build the jar
+      - name: Build and test
+        run: mvn --batch-mode verify
+
+      # 4. Keep the test reports, even when a test fails
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+
+      # 5. Keep the built jar so we can download it
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: webshop-jar
+          path: target/*.jar
