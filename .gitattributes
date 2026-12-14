@@ -1,0 +1,7 @@
+# Normalize line endings; scripts must stay runnable on every platform
+* text=auto
+/mvnw text eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
