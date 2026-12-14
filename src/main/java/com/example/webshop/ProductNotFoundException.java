@@ -1,9 +1,6 @@
 package com.example.webshop;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
-@ResponseStatus(HttpStatus.NOT_FOUND)
+/** Thrown for an unknown product id; {@link ApiExceptionHandler} maps it to HTTP 404. */
 public class ProductNotFoundException extends RuntimeException {
 
     public ProductNotFoundException(long id) {
