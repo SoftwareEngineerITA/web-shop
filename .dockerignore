@@ -1,0 +1,6 @@
+# Allowlist: only what the build stage needs ever reaches the build context
+*
+!pom.xml
+!mvnw
+!.mvn
+!src/main
