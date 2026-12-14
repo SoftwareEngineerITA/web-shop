@@ -40,6 +40,16 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL --security-
 ```
 Tune the JVM with the standard `JAVA_TOOL_OPTIONS` environment variable. The base images use fully qualified names, so Podman needs no registry configuration, and are pinned by digest; Dependabot keeps them current.
 
+## Continuous deployment
+After CI succeeds for a push to `main`, the [CD workflow](.github/workflows/cd.yml) builds the image from that exact commit, smoke-tests the container and publishes it to GitHub Container Registry as `ghcr.io/softwareengineerita/web-shop:<commit-sha>`. The run summary shows the immutable `@sha256:` reference, which is what a deployment should use. Pull requests and forks never publish.
+
+The deploy job stays **inactive until a target exists**. To enable it:
+1. Create a GitHub Environment named `production` with required reviewers (Settings > Environments). That is the approval gate.
+2. Replace the placeholder deploy step in `cd.yml` with the deploy command of your platform (prefer OIDC over stored credentials) and deploy exactly the image digest it receives.
+3. Set the repository variables `DEPLOY_URL` (base URL of the deployment) and `DEPLOY_ENABLED=true`.
+
+After the deploy step, `scripts/smoke-test.sh` waits until `/actuator/health` reports `UP`. Check the visibility of the package in its settings after the first publish.
+
 ## API
 | Method | Path | Description |
 |--------|------|-------------|
