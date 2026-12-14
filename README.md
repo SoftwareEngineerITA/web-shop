@@ -48,7 +48,7 @@ The deploy job stays **inactive until a target exists**. To enable it:
 2. Replace the placeholder deploy step in `cd.yml` with the deploy command of your platform (prefer OIDC over stored credentials) and deploy exactly the image digest it receives.
 3. Set the repository variables `DEPLOY_URL` (base URL of the deployment) and `DEPLOY_ENABLED=true`.
 
-After the deploy step, `scripts/smoke-test.sh` waits until `/actuator/health` reports `UP`. Check the visibility of the package in its settings after the first publish.
+After the deploy step, `scripts/smoke-test.sh` waits until `/actuator/health` reports `UP`. The published package is public.
 
 ## API
 | Method | Path | Description |
@@ -68,11 +68,10 @@ Request body: `{"productIds": [1, 3]}`
 - An unknown product id gives 404.
 
 ### Errors
-Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem detail (`application/problem+json`) with `status`, `title`, `detail` and `instance`. Validation errors (400) add an `errors` array of `{field, message}`:
+Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem detail (`application/problem+json`) with `status`, `title`, `detail` and `instance` (the request path); `type` is omitted, which means `about:blank`. Validation errors (400) add an `errors` array of `{field, message}`:
 
 ```json
 {
-  "type": "about:blank",
   "title": "Bad Request",
   "status": 400,
   "detail": "Request validation failed.",
