@@ -26,6 +26,20 @@ curl -X POST http://localhost:8080/api/orders/total \
 curl http://localhost:8080/actuator/health
 ```
 
+## Docker
+The image is built from source (multi-stage), runs as an unprivileged user (uid 10001) and needs no pre-built jar. `podman` works the same as `docker`:
+
+```bash
+docker build -t webshop:local .
+docker run --rm -p 8080:8080 webshop:local
+```
+A hardened run (read-only filesystem, no capabilities, no privilege escalation), as verified with Podman:
+
+```bash
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp --cap-drop=ALL --security-opt no-new-privileges webshop:local
+```
+Tune the JVM with the standard `JAVA_TOOL_OPTIONS` environment variable. The base images use fully qualified names, so Podman needs no registry configuration, and are pinned by digest; Dependabot keeps them current.
+
 ## API
 | Method | Path | Description |
 |--------|------|-------------|
