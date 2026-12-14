@@ -21,3 +21,41 @@ curl -X POST http://localhost:8080/api/orders/total \
      -H "Content-Type: application/json" -d '{"productIds":[1,3]}'
 curl http://localhost:8080/actuator/health
 ```
+
+## API
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/products` | All products |
+| GET | `/api/products/{id}` | One product (404 if unknown) |
+| POST | `/api/orders/total` | Total price of an order |
+| GET | `/actuator/health` | Health check |
+
+### Order total
+Request body: `{"productIds": [1, 3]}`
+
+- Every id adds the price of that product. An id may be repeated: each occurrence orders one more unit, so `[1, 1]` is two keyboards.
+- A missing, `null` or empty `productIds` is an empty order and costs `0.00`.
+- At most 100 ids per order. A `null` id inside the list is rejected.
+- Orders above 100.00 get a 10% discount. The total is rounded half-up to 2 decimals.
+- An unknown product id gives 404.
+
+### Errors
+Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem detail (`application/problem+json`) with `status`, `title`, `detail` and `instance`. Validation errors (400) add an `errors` array of `{field, message}`:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Request validation failed.",
+  "instance": "/api/orders/total",
+  "errors": [{ "field": "productIds[1]", "message": "must not be null" }]
+}
+```
+
+| Status | When |
+|--------|------|
+| 400 | Invalid or malformed request |
+| 404 | Unknown product or unknown path |
+| 405 / 415 | Wrong HTTP method / unsupported content type |
+| 500 | Unexpected server error; the cause is only logged, never returned |
