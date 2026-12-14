@@ -7,39 +7,70 @@ on:
   pull_request:
     branches: [ main ]
 
+# The pipeline only reads the repository, so the token gets no write access
+permissions:
+  contents: read
+
+# A newer push to the same PR or branch makes a still-running older run pointless
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     # A fresh, clean Ubuntu machine for every run
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       # 1. Get the code from the repository
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 2. Install the same Java version we use locally
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           cache: maven            # reuse downloaded dependencies between runs
 
-      # 3. Same command as on your laptop: compile, run all tests, build the jar
+      # 3. Same command as on your laptop: compile, run all tests, check the coverage gate, build the jar
       - name: Build and test
-        run: mvn --batch-mode verify
+        run: ./mvnw --batch-mode --no-transfer-progress verify
 
-      # 4. Keep the test reports, even when a test fails
+      # 4. Show the coverage numbers on the run page
+      - name: Coverage summary
+        if: always()
+        run: |
+          csv=target/site/jacoco/jacoco.csv
+          [ -f "$csv" ] || exit 0
+          awk -F, 'NR>1 { lm+=$8; lc+=$9; bm+=$6; bc+=$7 }
+            END { printf "### Code coverage\n\n| Counter | Covered | Total | Rate |\n|---|---|---|---|\n| Lines | %d | %d | %.1f%% |\n| Branches | %d | %d | %.1f%% |\n", lc, lc+lm, 100*lc/(lc+lm), bc, bc+bm, (bc+bm>0 ? 100*bc/(bc+bm) : 100) }' "$csv" >> "$GITHUB_STEP_SUMMARY"
+
+      # 5. Keep the test and coverage reports, even when a test fails
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: target/surefire-reports/
+          retention-days: 14
 
-      # 5. Keep the built jar so we can download it
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # 6. Keep the built jar so we can download it
       - name: Upload jar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: webshop-jar
           path: target/*.jar
+          retention-days: 14
+          if-no-files-found: error
