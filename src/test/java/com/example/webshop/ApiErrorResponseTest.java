@@ -12,8 +12,8 @@ import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -152,6 +152,20 @@ class ApiErrorResponseTest {
     }
 
     // --- compatibility ---------------------------------------------------------------------
+
+    @Test
+    void everyProblemDetailNamesTheRequestPathAsInstance() throws Exception {
+        mockMvc.perform(get("/api/does-not-exist"))
+                .andExpect(jsonPath("$.instance").value("/api/does-not-exist"));
+        mockMvc.perform(post("/api/products"))
+                .andExpect(jsonPath("$.instance").value("/api/products"));
+        mockMvc.perform(get("/api/products/abc"))
+                .andExpect(jsonPath("$.instance").value("/api/products/abc"));
+        postOrder("{\"productIds\":[1,")
+                .andExpect(jsonPath("$.instance").value("/api/orders/total"));
+        mockMvc.perform(post("/api/orders/total").contentType(MediaType.TEXT_PLAIN).content("1,3"))
+                .andExpect(jsonPath("$.instance").value("/api/orders/total"));
+    }
 
     @Test
     void clientsThatOnlyAcceptApplicationJsonStillGetTheErrorBody() throws Exception {
