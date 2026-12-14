@@ -1,17 +1,21 @@
 # webshop
 
+[![CI](https://github.com/SoftwareEngineerITA/web-shop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SoftwareEngineerITA/web-shop/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/SoftwareEngineerITA/web-shop/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/SoftwareEngineerITA/web-shop/actions/workflows/codeql.yml)
+
 Small Spring Boot service (Java 21, Maven) used to practise CI/CD.
 
 ## Requirements
 - Java 21 (`java -version` and `javac -version` must both say 21)
-- Maven 3.9+ (`mvn -v` must also show Java 21)
+- Maven 3.9+ (`mvn -v` must also show Java 21), or simply the included wrapper `./mvnw` (`mvnw.cmd` on Windows), which downloads the pinned Maven version
 
 ## Commands
 ```bash
-mvn test                  # run unit + integration tests
-mvn verify                # tests + build the jar (target/webshop-0.0.1-SNAPSHOT.jar)
-mvn spring-boot:run       # start the app on http://localhost:8080
+./mvnw test               # run unit + integration tests
+./mvnw verify             # tests + coverage check + build the jar (target/webshop-0.0.1-SNAPSHOT.jar)
+./mvnw spring-boot:run    # start the app on http://localhost:8080
 ```
+`verify` writes the JaCoCo report to `target/site/jacoco/index.html` and fails if line coverage drops below 90% or branch coverage below 80%.
 
 ## Try it
 ```bash
