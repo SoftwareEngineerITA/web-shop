@@ -47,6 +47,18 @@ class ProductServiceTest {
     }
 
     @Test
+    void repeatedIdIsCountedOncePerOccurrence() {
+        // 2 x 49.90 = 99.80
+        assertThat(service.totalPrice(List.of(1L, 1L))).isEqualByComparingTo("99.80");
+    }
+
+    @Test
+    void discountAppliesToTheSumOfRepeatedIds() {
+        // 3 x 49.90 = 149.70 -> 10% off = 134.73
+        assertThat(service.totalPrice(List.of(1L, 1L, 1L))).isEqualByComparingTo("134.73");
+    }
+
+    @Test
     void totalThrowsWhenOrderContainsUnknownProduct() {
         assertThatThrownBy(() -> service.totalPrice(List.of(1L, 99L)))
                 .isInstanceOf(ProductNotFoundException.class);
