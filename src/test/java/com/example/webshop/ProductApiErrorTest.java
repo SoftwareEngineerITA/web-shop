@@ -15,7 +15,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Negative tests: what the API does when the caller does something wrong.
- * Put this file in src/test/java/com/example/webshop/
  */
 @SpringBootTest
 @AutoConfigureMockMvc
